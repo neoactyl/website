@@ -116,33 +116,6 @@
             </a>
           </div>
         </div>
-
-        <!-- Quick start terminal -->
-        <div class="relative">
-          <div class="pointer-events-none absolute -inset-6 bg-indigo-500/10 blur-3xl" aria-hidden="true"></div>
-          <div class="relative border border-white/10 bg-[#0b0b0f]/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
-            <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-              <span class="size-2.5 rounded-full bg-white/15"></span>
-              <span class="size-2.5 rounded-full bg-white/15"></span>
-              <span class="size-2.5 rounded-full bg-white/15"></span>
-              <span class="ml-2 text-xs text-slate-500">neoactyl &mdash; quick start</span>
-            </div>
-
-            <pre class="overflow-x-auto p-5 text-[13px] leading-[1.9] text-slate-300"><code>{#each commands as command}<span class="block"><span class="select-none text-indigo-400">$</span> {command}</span>{/each}</code></pre>
-
-            <div class="flex items-center justify-between gap-4 border-t border-white/10 px-5 py-3 text-xs text-slate-500">
-              <span>Then open localhost:5173</span>
-              <span class="hidden text-slate-400 sm:block">Bun &middot; SQLite</span>
-            </div>
-          </div>
-
-          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span class="text-slate-500">Works with</span>
-            <span class="border border-white/10 px-2 py-1">Calagopus</span>
-            <span class="border border-white/10 px-2 py-1">Mock</span>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- Features -->
