@@ -66,23 +66,57 @@ function slugify(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
+const escapeAttr = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+const escapeHtmlText = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
 function resolveLink(href: string): string {
   if (!href) return href;
-  if (/^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(href) || href.startsWith("#")) {
-    return href;
+  if (href.startsWith("#")) return href;
+
+  const hashIndex = href.indexOf("#");
+  const path = hashIndex === -1 ? href : href.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? "" : href.slice(hashIndex + 1);
+  const withHash = (resolved: string) => (hash ? `${resolved}#${hash}` : resolved);
+
+  if (path.startsWith("//")) {
+    return withHash(`https:${path}`);
   }
 
-  const [path, hash] = href.split("#");
+  let parsed: URL | null = null;
+  try {
+    parsed = new URL(path);
+  } catch {
+    parsed = null;
+  }
 
-  if (path.endsWith(".md")) {
-    const slug = path.split("/").pop()?.replace(/\.md$/, "");
+  if (parsed) {
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? withHash(path)
+      : "#";
+  }
+
+  let cleaned = path;
+  while (cleaned.startsWith("../")) cleaned = cleaned.slice(3);
+  if (cleaned.startsWith("./")) cleaned = cleaned.slice(2);
+
+  if (cleaned.endsWith(".md")) {
+    const slug = cleaned.split("/").pop()?.replace(/\.md$/, "");
     if (slug && docs.some((doc) => doc.slug === slug)) {
-      return `/docs/${slug}${hash ? `#${hash}` : ""}`;
+      return withHash(`/docs/${slug}`);
     }
   }
 
-  const repoPath = path.replace(/^\.\//, "").replace(/^\.\.\//, "");
-  return `${REPO}/blob/main/${repoPath}${hash ? `#${hash}` : ""}`;
+  return withHash(`${REPO}/blob/main/${cleaned}`);
 }
 
 export function renderDoc(doc: Doc): RenderedDoc {
@@ -109,12 +143,20 @@ export function renderDoc(doc: Doc): RenderedDoc {
     return `<h${depth} id="${id}">${text}<a class="heading-anchor" href="#${id}" aria-hidden="true">#</a></h${depth}>`;
   };
 
+  renderer.html = ({ text }: Tokens.HTML) => escapeHtmlText(text);
+
+  renderer.image = ({ href, title, text }: Tokens.Image) => {
+    const resolved = resolveLink(href);
+    const titleAttr = title ? ` title="${escapeAttr(title)}"` : "";
+    return `<img src="${escapeAttr(resolved)}" alt="${escapeAttr(text ?? "")}"${titleAttr}>`;
+  };
+
   renderer.link = ({ href, title, tokens }: Tokens.Link) => {
     const resolved = resolveLink(href);
-    const external = /^https?:\/\//.test(resolved);
-    const titleAttr = title ? ` title="${title.replace(/"/g, "&quot;")}"` : "";
+    const external = /^https?:\/\//i.test(resolved);
+    const titleAttr = title ? ` title="${escapeAttr(title)}"` : "";
     const target = external ? ' target="_blank" rel="noopener noreferrer"' : "";
-    return `<a href="${resolved}"${titleAttr}${target}>${Parser.parseInline(tokens)}</a>`;
+    return `<a href="${escapeAttr(resolved)}"${titleAttr}${target}>${Parser.parseInline(tokens)}</a>`;
   };
 
   // The page renders its own title header, so drop the document's leading h1.

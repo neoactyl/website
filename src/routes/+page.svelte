@@ -116,6 +116,7 @@
             </a>
           </div>
         </div>
+      </div>
     </section>
 
     <!-- Features -->
