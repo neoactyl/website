@@ -5,6 +5,7 @@
     { href: "/#features", label: "Features" },
     { href: "/#adapters", label: "Adapters" },
     { href: "/docs", label: "Docs" },
+    { href: "https://demo.neoactyl.app", label: "Demo"}
   ];
 
   const isActive = (href: string) =>
